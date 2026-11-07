@@ -15,6 +15,14 @@ Select **VMD**, choose a source file and import it to the reference armature or 
 
 For new motion from another skeleton, use **New FK Motion** and match the target bone names, rest axes and units. See the [VMD workflow](vmd-workflow.md) for mapping and sampling details.
 
+## Whole-body motion inspection and source comparison
+
+Under **Motion Review / Cleanup**, use **Inspect Export Range** for the active armature. For a before/after comparison, keep the original armature as **Source for Comparison**, make the edited copy active, and select **Compare with Source**. Both rigs must have matching bone names, hierarchy and rest geometry, with Actions covering the selected range on the same scene timeline.
+
+Select **View Motion Report** to open `BVH_Motion_Review_Summary` in a Blender Text Editor. It follows the add-on language selector. Numeric results are stored separately in `BVH_Last_Motion_Report`; save the `.blend` to retain the report and source selection.
+
+The report measures changes relative to the chosen source. Its local-angle difference does not measure error against an unknown clean motion. It also identifies discontinuities and under-sampled half-turn increments; it does not infer support from low speed alone. Inspection and comparison preserve source Actions and restore the scene frame/subframe.
+
 ## Basic conversion
 
 1. Select a BVH source file.

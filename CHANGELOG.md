@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0 (candidate)
+
+- Added whole-body motion inspection over every frame and bone in the selected range.
+- Added aligned comparison against a source rig, with maximum/RMS local-rotation and world bone-head changes and scene-frame locations.
+- Added readable Chinese/English reports and project-persistent comparison settings.
+- Fixed incomplete comparison-range acceptance, inherited shear detection and quaternion half-turn ambiguity handling.
+- Added native inspection, comparison, report-view and isolated-install gates to the dual-version CI matrix.
+
 ## 4.0.0
 
 - Added an add-on language selector: Auto, 简体中文 and English.
