@@ -1,4 +1,17 @@
-# 4.0.0 release checks
+# 4.1.0 candidate preparation
+
+The local 4.1.0 candidate adds whole-body inspection, aligned source-copy comparison and readable Chinese/English reports. It retains the VMD and FBX workflows. The research solvers remain separate APIs.
+
+- Product unit tests, research tests, compilation and Ruff are checked separately.
+- Native Blender 4.2.0 and 5.1.2 matrices cover eleven workflow groups; the exact final ZIP receives isolated installation and current-report checks on both versions.
+- Nine private BVHs and two private VMDs cover 10,830 original frames for read-only inspection compatibility; both VMDs retain byte-identical untouched export. These records are kept outside public source.
+- Build output contains the two pinned Black/White templates and reviewed runtime modules. Development data, media and research dependencies remain outside the installation ZIP.
+- The updated workflow adds the new native report gate to Linux and Windows. The candidate's remote CI result is pending its source push. Existing public 4.0.0 checks do not validate this candidate.
+
+Release notes: [English](RELEASE_NOTES_4.1.0_en.txt), [简体中文](RELEASE_NOTES_4.1.0_zh-CN.txt).
+
+# 4.0.0 release checks (historical baseline)
+
 
 ## Feature and verification record
 

@@ -1,6 +1,6 @@
 ADDON_NAME = "BVH Motion Retargeter"
 ADDON_AUTHOR = "Junius"
-ADDON_VERSION = (4, 0, 0)
+ADDON_VERSION = (4, 1, 0)
 ADDON_BLENDER_VERSION = (4, 2, 0)
 ADDON_CATEGORY = "Animation"
 ADDON_LOCATION = "3D View > Sidebar > BVH Retarget"

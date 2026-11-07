@@ -71,6 +71,18 @@ def leg_length(armature):
     return value
 
 
+def _uniform_world_scale(matrix):
+    axes = [matrix.to_3x3().col[i].copy() for i in range(3)]
+    lengths = [axis.length for axis in axes]
+    if (not all(math.isfinite(v) for axis in axes for v in axis)
+            or min(lengths) <= 1e-8 or max(lengths)-min(lengths) > 1e-5*max(lengths)
+            or matrix.to_3x3().determinant() <= 0
+            or max(abs(axes[i].dot(axes[j])/(lengths[i]*lengths[j]))
+                   for i in range(3) for j in range(i)) > 1e-5):
+        raise ValueError("Motion audit requires a positive uniform object scale. Apply/bake scale first.")
+    return lengths[0]
+
+
 def audit_motion(context, armature, start=None, end=None):
     _source(armature)
     a, z = _range(armature)
@@ -91,12 +103,10 @@ def audit_motion(context, armature, start=None, end=None):
     try:
         for frame in range(a, z + 1):
             context.scene.frame_set(frame)
-            scale = armature.matrix_world.to_scale()
-            if min(scale) <= 1e-8 or max(scale) - min(scale) > 1e-5 * max(scale):
-                raise ValueError("Motion audit requires a positive uniform object scale. Apply/bake scale first.")
+            scale = _uniform_world_scale(armature.matrix_world)
             if object_scale is None:
-                object_scale = scale.x
-            elif abs(scale.x - object_scale) > 1e-5 * object_scale:
+                object_scale = scale
+            elif abs(scale - object_scale) > 1e-5 * object_scale:
                 raise ValueError("Bake animated object scale before motion audit/export.")
             for pose in armature.pose.bones:
                 if not all(math.isfinite(v) for row in pose.matrix for v in row):

@@ -46,6 +46,8 @@ CODE_FILES = frozenset(
         "core/mmd_mapping.py",
         "core/motion_cleanup.py",
         "core/motion_math.py",
+        "core/motion_diagnostics.py",
+        "core/motion_review.py",
         "core/paths.py",
         "core/retarget_engine.py",
         "core/template_loader.py",

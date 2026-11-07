@@ -1,10 +1,15 @@
 """Inspectable local cleanup; original source object and Action stay intact."""
 
+import json
+
+import bpy
 from bpy.types import Operator
 
 from ..core.animation_utils import pose_bone_selected
-from ..core.i18n import LocalizedOperator, translated_report
-from ..core.motion_cleanup import audit_motion, cleanup_rotations, repair_root_gap
+from ..core.i18n import LocalizedOperator, tr, translated_report
+from ..core.motion_cleanup import cleanup_rotations, repair_root_gap
+from ..core.motion_diagnostics import format_review_text
+from ..core.motion_review import review_motion
 from .export_fbx import _get_export_armature
 from .vmd_io import _save_report
 
@@ -16,8 +21,8 @@ class BVH_OT_audit_motion(LocalizedOperator, Operator):
 
     def execute(self, context):
         try:
-            result = audit_motion(
-                context, _get_export_armature(context), context.scene.frame_start, context.scene.frame_end
+            result = review_motion(
+                context, _get_export_armature(context), start=context.scene.frame_start, end=context.scene.frame_end
             )
             _save_report(result)
             frames = result["suspect_discontinuity_frames"]
@@ -27,12 +32,56 @@ class BVH_OT_audit_motion(LocalizedOperator, Operator):
                 {"WARNING"} if frames else {"INFO"},
                 "Root discontinuity candidates: " + str(frames[:12])
                 if frames
-                else "No large root steps in the export range. See Motion Report.",
+                else "Full-body motion measurements saved. See Motion Report.",
             )
             return {"FINISHED"}
         except Exception as exc:
             translated_report(context, self.report, {"ERROR"}, str(exc))
             return {"CANCELLED"}
+
+
+class BVH_OT_compare_motion(LocalizedOperator, Operator):
+    bl_idname = "bvh.compare_motion"
+    bl_label = "Compare with Source"
+    bl_description = "Compare aligned source and edited copies over every frame in the review range."
+    bl_options = {"REGISTER"}
+
+    def execute(self, context):
+        try:
+            source = context.scene.bvh_review_source
+            if source is None:
+                raise ValueError("Choose the source armature for comparison.")
+            result = review_motion(context, source, comparison=_get_export_armature(context),
+                                   start=context.scene.frame_start, end=context.scene.frame_end)
+            _save_report(result)
+            translated_report(context, self.report, {"INFO"}, "Source comparison saved. See Motion Report.")
+            return {"FINISHED"}
+        except Exception as exc:
+            translated_report(context, self.report, {"ERROR"}, str(exc))
+            return {"CANCELLED"}
+
+
+class BVH_OT_view_motion_report(LocalizedOperator, Operator):
+    bl_idname = "bvh.view_motion_report"
+    bl_label = "View Motion Report"
+    bl_description = "Open the latest motion measurements in Blender's Text Editor."
+    bl_options = {"REGISTER"}
+
+    @classmethod
+    def poll(cls, context):
+        return context.area is not None and bpy.data.texts.get("BVH_Last_Motion_Report") is not None
+
+    def execute(self, context):
+        text = bpy.data.texts["BVH_Last_Motion_Report"]
+        report = json.loads(text.as_string())
+        if report.get("schema") == "sampled-whole-body-motion-review-v1":
+            text = (bpy.data.texts.get("BVH_Motion_Review_Summary")
+                    or bpy.data.texts.new("BVH_Motion_Review_Summary"))
+            text.clear()
+            text.write(format_review_text(report, lambda message: tr(message, context)))
+        context.area.type = "TEXT_EDITOR"
+        context.space_data.text = text
+        return {"FINISHED"}
 
 
 class BVH_OT_cleanup_motion(LocalizedOperator, Operator):

@@ -13,6 +13,7 @@ import importlib
 import json
 import os
 import sys
+import tomllib
 import traceback
 import zipfile
 from pathlib import Path
@@ -46,6 +47,8 @@ def run(package: Path, output: Path):
         assert all(n.startswith("bvh_to_mixamo/") and ".." not in Path(n).parts for n in names)
         assert "bvh_to_mixamo/core/vmd_codec.py" in names
         assert "bvh_to_mixamo/core/vmd_blender.py" in names
+        expected_version = tuple(int(v) for v in tomllib.loads(
+            archive.read("bvh_to_mixamo/blender_manifest.toml").decode("utf-8"))["version"].split("."))
     checks = {"install_ZIP_CRC_and_expected_package_root": True}
     source_hash = hashlib.sha256(package.read_bytes()).hexdigest()
     props_before = {p for p in dir(bpy.types.Scene) if p.startswith("bvh_")}
@@ -55,7 +58,7 @@ def run(package: Path, output: Path):
 
     discovered = next(module for module in addon_utils.modules(refresh=True) if module.__name__ == "bvh_to_mixamo")
     assert discovered.bl_info["name"] == "BVH Motion Retargeter"
-    assert discovered.bl_info["version"] == (4, 0, 0)
+    assert discovered.bl_info["version"] == expected_version
     checks["actual_preferences_addon_install"] = True
     result = bpy.ops.preferences.addon_enable(module="bvh_to_mixamo")
     assert "FINISHED" in result, result
@@ -87,6 +90,13 @@ def run(package: Path, output: Path):
     assert "FINISHED" in bpy.ops.bvh.import_vmd()
     rig = bpy.context.view_layer.objects.active
     assert rig and rig.type == "ARMATURE" and rig.animation_data.action
+    scene.bvh_review_source = rig
+    assert "FINISHED" in bpy.ops.bvh.audit_motion()
+    assert "FINISHED" in bpy.ops.bvh.compare_motion()
+    review = json.loads(bpy.data.texts["BVH_Last_Motion_Report"].as_string())
+    assert review["frames"] == 6
+    assert review["comparison"]["local_rotation_change_degrees"]["maximum"] == 0
+    checks["installed_whole_body_review_and_compare_operators"] = True
     scene.bvh_vmd_output_path = str(output / "installed_preserved.vmd")
     scene.bvh_export_overwrite = True
     scene.bvh_vmd_export_mode = "PRESERVE"

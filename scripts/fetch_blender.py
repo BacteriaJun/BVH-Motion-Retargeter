@@ -32,6 +32,7 @@ NATIVE_REPORTS = (
     "cleanup/cleanup_verification.json",
     "fbx/fbx_verification.json",
     "operators/verification.json",
+    "motion_review/verification.json",
     "adversarial/report.json",
     "install/verification.json",
     "retarget/verification.json",
@@ -40,6 +41,18 @@ NATIVE_REPORTS = (
     "templates/verification.json",
 )
 NAMED_REPORT_CHECKS = {
+    "motion_review/verification.json": frozenset({
+        "all_source_frames_and_bones_inspected_without_animation_changes",
+        "actual_operator_measures_edit_and_retains_original",
+        "identical_animated_source_is_zero_difference",
+        "failed_review_restores_frame_and_source",
+        "parent_derived_world_shear_is_rejected",
+        "short_candidate_is_rejected_without_frame_truncation",
+        "chinese_english_operator_labels",
+        "actual_report_view_operator",
+        "report_and_source_pointer_reopen_with_project",
+        "register_unregister_has_no_review_property_leak",
+    }),
     "i18n/i18n_report.json": frozenset(
         {
             "language_switch_keeps_data_and_global_blender_preferences",
@@ -220,6 +233,10 @@ def _verify_named_report(relative, data):
             type(data.get(key)) is not int or data[key] <= 0 for key in ("catalog_entries", "cached_enum_tables")
         ):
             raise RuntimeError("Language report is missing preferences or catalogue evidence")
+        return
+    if relative != "templates/verification.json":
+        if data.get("all_passed") is not True:
+            raise RuntimeError("Required native checks did not all pass: " + relative)
         return
     assets = data.get("assets")
     if data.get("all_passed") is not True or not isinstance(assets, list) or len(assets) != 2:

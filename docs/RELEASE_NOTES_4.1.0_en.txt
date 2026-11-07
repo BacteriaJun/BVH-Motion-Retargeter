@@ -1,0 +1,17 @@
+BVH Motion Retargeter 4.1.0
+Whole-body motion inspection and source comparison
+
+Added
+- Inspect every sampled frame and bone in the chosen range, measuring root travel, angular speeds and rotation-increment changes.
+- Compare an original rig with its edited copy. Reports include maximum/RMS local-rotation and world bone-head changes, bone names and scene frames.
+- Open a readable Chinese or English summary in Blender. Numeric JSON and comparison settings persist with the project.
+
+Fixed
+- Reject comparison Actions that do not cover the complete inspection range.
+- Detect inherited world shear even when the three transformed axes have equal lengths.
+- Make half-turn quaternion representation consistent and count direction-ambiguous increments separately.
+
+Usage
+Import VMD or prepare BVH/Mixamo/UE motion. Under Motion Review / Cleanup, choose Source for Comparison, make the edited copy active, then select Compare with Source and View Motion Report. Keep matching rest skeletons on the same scene timeline.
+
+Retains editable VMD and source-preserving export, Chinese/English switching, Mixamo/UE4/UE5 FBX export, and the Black/White character templates.

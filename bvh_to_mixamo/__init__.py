@@ -13,7 +13,7 @@ from .ui import classes as ui_classes
 bl_info = {
     "name": "BVH Motion Retargeter",
     "author": "Junius",
-    "version": (4, 0, 0),
+    "version": (4, 1, 0),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > BVH Retarget",
     "description": (

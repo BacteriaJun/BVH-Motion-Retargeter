@@ -7,7 +7,16 @@
 
 **English** | [简体中文](README_zh-CN.md)
 
-**BVH Motion Retargeter 4.0.0** is a Blender add-on for editable VMD motion, BVH retargeting, motion cleanup and Mixamo/UE4/UE5 FBX export.
+**BVH Motion Retargeter** is a Blender add-on for editable VMD motion, BVH retargeting, motion cleanup and Mixamo/UE4/UE5 FBX export.
+
+## 4.1.0 development candidate
+
+- **Whole-body inspection:** sample every bone and frame in the selected range; report root travel, angular speeds and rotation-increment changes.
+- **Compare with Source:** measure maximum/RMS local-rotation and world bone-head changes, including the affected bones and scene frames.
+- **Readable reports:** open an English or Chinese summary in Blender; retain numeric JSON and comparison settings in the saved project.
+- **Sample integrity:** reject incomplete comparison ranges and inherited world shear; identify direction-ambiguous half-turn steps.
+
+Use **Motion Review / Cleanup → Source for Comparison** to choose the original armature. Make its edited copy active, keep both on the same scene timeline and run **Compare with Source**. Open **View Motion Report** to inspect the result. Comparison measures changes from the selected source. The installation candidate and release validation are prepared separately from the published release.
 
 ## What's new in 4.0.0
 

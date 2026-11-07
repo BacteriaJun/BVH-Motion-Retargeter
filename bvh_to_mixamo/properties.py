@@ -1,5 +1,5 @@
 import bpy
-from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
+from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
 
 from .core.bone_mapping import MAPPING_PRESET_CUSTOM, MAPPING_PRESET_DEFAULT
 from .core.export_profiles import EXPORT_PROFILE_AUTO, EXPORT_PROFILE_MIXAMO, EXPORT_PROFILE_UE4, EXPORT_PROFILE_UE5
@@ -394,6 +394,11 @@ def register_properties():
     bpy.types.Scene.bvh_cleanup_selected_bones = localized_property(
         BoolProperty, name="Only Selected Pose Bones", default=False
     )
+    bpy.types.Scene.bvh_review_source = localized_property(
+        PointerProperty, name="Source for Comparison", type=bpy.types.Object,
+        poll=lambda _scene, obj: obj.type == "ARMATURE",
+        description="Choose the original armature; select the edited copy as the active object.",
+    )
     bpy.types.Scene.bvh_gap_start = localized_property(IntProperty, name="First Bad Frame", default=7, min=0)
     bpy.types.Scene.bvh_gap_end = localized_property(IntProperty, name="Last Bad Frame", default=9, min=0)
     bpy.types.Scene.bvh_gap_root_bone = localized_property(StringProperty, name="Root Bone (optional)")
@@ -425,6 +430,7 @@ def unregister_properties():
         "bvh_cleanup_strength",
         "bvh_cleanup_cap",
         "bvh_cleanup_selected_bones",
+        "bvh_review_source",
         "bvh_gap_start",
         "bvh_gap_end",
         "bvh_gap_root_bone",

@@ -78,7 +78,9 @@ class ReleaseArchiveTests(unittest.TestCase):
 
     def test_blender_discovery_version_mismatch_preserves_previous_archive(self):
         entrypoint = self.package / "__init__.py"
-        entrypoint.write_text(entrypoint.read_text().replace('"version": (4, 0, 0)', '"version": (3, 2, 0)'))
+        text, changed = re.subn(r'("version":)\s*\([0-9, ]+\)', r'\1 (999, 0, 0)', entrypoint.read_text(), count=1)
+        self.assertEqual(changed, 1)
+        entrypoint.write_text(text)
         output = self.root / "existing.zip"
         output.write_bytes(b"PREVIOUS ARCHIVE")
         with self.assertRaisesRegex(RuntimeError, "bl_info metadata"):

@@ -192,7 +192,7 @@ class RuntimeBootstrapTests(unittest.TestCase):
                     result.pop("all_passed")
                     result["blender"] = result.pop("blender_version")
                     result.update(catalog_entries=400, cached_enum_tables=2, global_preferences_unchanged=True)
-                else:
+                elif relative == "templates/verification.json":
                     result["assets"] = [
                         {
                             "filename": "mixamo_default_" + colour + ".fbx",
@@ -235,6 +235,17 @@ class RuntimeBootstrapTests(unittest.TestCase):
             fetch.verify_reports(reports, "5.1.2")
         p.unlink()
         with self.assertRaises(FileNotFoundError):
+            fetch.verify_reports(reports, "4.2.0")
+
+    def test_motion_review_gate_uses_its_own_schema_without_template_assets(self):
+        reports = self._native_reports()
+        path = reports/"motion_review/verification.json"
+        data = json.loads(path.read_text())
+        self.assertNotIn("assets", data)
+        self.assertEqual(fetch.verify_reports(reports, "4.2.0"), list(fetch.NATIVE_REPORTS))
+        data["all_passed"] = False
+        path.write_text(json.dumps(data))
+        with self.assertRaises(RuntimeError):
             fetch.verify_reports(reports, "4.2.0")
 
     def test_new_native_reports_require_complete_successful_checks(self):
