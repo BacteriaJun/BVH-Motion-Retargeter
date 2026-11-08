@@ -7,7 +7,28 @@
 
 **English** | [简体中文](README_zh-CN.md)
 
-**BVH Motion Retargeter** is a Blender add-on for editable VMD motion, BVH retargeting, motion cleanup and Mixamo/UE4/UE5 FBX export.
+**BVH Motion Retargeter** is a Blender add-on for whole-body contact correction, editable VMD motion, BVH retargeting and Mixamo/UE4/UE5 FBX export.
+
+## 5.0.0 release candidate
+
+- **Multi-contact temporal solving:** jointly adjust root translation and contact-chain joint rotations, with temporal regularization of the corrections.
+- **Editable contact tracks:** author heel, toe, knee, palm or custom intervals; capture a bone-local point and a world anchor from a joint or the 3D Cursor.
+- **Point and plane modes:** pin a contact point while allowing rotation around it, or retain tangential motion along a plane.
+- **Bounded correction copies:** keep the original rig and Action, limit source-relative root/rotation changes, and continue editing or export to VMD/FBX.
+- **Video reference and readable results:** review contact intervals against footage and inspect full-interval/interior residuals, maximum changes and solver status.
+
+### Contact correction
+
+1. Import/retarget BVH or import editable VMD, then select the FK armature.
+2. Add an interval under **Contact Correction** and choose its owner bone. Use the **3D Cursor** for a sole, kneepad or palm surface point; Bone Head constrains a joint point.
+3. Capture the anchor at the reference frame, set the interval and point/plane mode, then enable **Confirm Contact**. Leave flight and unknown intervals unconfirmed.
+4. Set root/rotation limits and blend duration, then select **Create Contact-Solved Copy**.
+5. Use **Compare with Source → View Motion Report**. Full intervals and blend interiors are reported separately; refine the interval, point or change limits if the target tolerance is not met.
+6. Export the selected copy to VMD, Mixamo or UE4/UE5 FBX. Source-preserving VMD correction uses only DOFs that the preserved session can export.
+
+Open the reference video in a split editor area. Frame-start alignment sets the origin; when video and scene FPS differ, use their respective timestamps to mark intervals. Contacts persist in the `.blend`.
+
+See [Contact solver](docs/contact_solver.md) for the algorithm and boundary contract. The solver uses Blender's bundled NumPy; no model checkpoint or SciPy installation is required.
 
 ## 4.1.0 development candidate
 

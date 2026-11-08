@@ -123,6 +123,7 @@ jobs:
           $cases = [ordered]@{
             vmd = "tests/blender/test_vmd_roundtrip.py"
             cleanup = "tests/blender/test_cleanup.py"
+            contacts = "tests/blender/test_contacts.py"
             fbx = "tests/blender/test_fbx_profiles.py"
             operators = "tests/blender/test_operators.py"
             motion_review = "tests/blender/test_motion_review.py"
@@ -207,6 +208,10 @@ jobs:
       - name: Native cleanup and source preservation
         run: |
           xvfb-run -a "${{ steps.runtime.outputs.blender_path }}" --background --factory-startup --disable-autoexec --python-exit-code 1 --python tests/blender/test_cleanup.py -- --output verification/cleanup
+
+      - name: Native multi-contact whole-body copies and VMD export
+        run: |
+          xvfb-run -a "${{ steps.runtime.outputs.blender_path }}" --background --factory-startup --disable-autoexec --python-exit-code 1 --python tests/blender/test_contacts.py -- --output verification/contacts
 
       - name: Native Mixamo and UE4 UE5 FBX roundtrips
         run: |

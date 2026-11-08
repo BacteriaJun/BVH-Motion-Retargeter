@@ -203,6 +203,10 @@ class RuntimeBootstrapTests(unittest.TestCase):
                         }
                         for colour in ("white", "black")
                     ]
+            elif relative == "contacts/contact_verification.json":
+                result = {"passed": len(fetch.CONTACT_REPORT_CHECKS), "total": len(fetch.CONTACT_REPORT_CHECKS),
+                    "checks": [{"id": name, "passed": True} for name in fetch.CONTACT_REPORT_CHECKS],
+                    "blender_version": "4.2.0"}
             elif relative in ("vmd/verification.json", "operators/verification.json"):
                 result = {"all_passed": True, "checks": {"test": True}, "blender_version": "4.2.0"}
             else:
@@ -226,6 +230,7 @@ class RuntimeBootstrapTests(unittest.TestCase):
         p.write_text(json.dumps(data))
         with self.assertRaises(RuntimeError):
             fetch.verify_reports(reports, "4.2.0")
+
         data["checks"][0]["passed"] = True
         data["source_file_unchanged"] = False
         p.write_text(json.dumps(data))
@@ -235,6 +240,15 @@ class RuntimeBootstrapTests(unittest.TestCase):
             fetch.verify_reports(reports, "5.1.2")
         p.unlink()
         with self.assertRaises(FileNotFoundError):
+            fetch.verify_reports(reports, "4.2.0")
+
+    def test_contact_report_cannot_replace_required_scenarios_with_a_single_pass(self):
+        reports = self._native_reports()
+        path = reports / "contacts/contact_verification.json"
+        payload = json.loads(path.read_text())
+        payload.update(passed=1, total=1, checks=[{"id":"smoke", "passed":True}])
+        path.write_text(json.dumps(payload))
+        with self.assertRaises(RuntimeError):
             fetch.verify_reports(reports, "4.2.0")
 
     def test_motion_review_gate_uses_its_own_schema_without_template_assets(self):

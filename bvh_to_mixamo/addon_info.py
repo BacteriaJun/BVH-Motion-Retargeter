@@ -1,12 +1,12 @@
 ADDON_NAME = "BVH Motion Retargeter"
 ADDON_AUTHOR = "Junius"
-ADDON_VERSION = (4, 1, 0)
+ADDON_VERSION = (5, 0, 0)
 ADDON_BLENDER_VERSION = (4, 2, 0)
 ADDON_CATEGORY = "Animation"
 ADDON_LOCATION = "3D View > Sidebar > BVH Retarget"
 ADDON_DESCRIPTION = (
     "A Blender add-on for converting BVH motion capture data to Mixamo, "
-    "UE4/UE5 and VRM rigs, with editable VMD and bounded motion cleanup."
+    "UE4/UE5 and VRM rigs, with editable VMD and whole-body contact solving."
 )
 ADDON_DOC_URL = "https://github.com/BacteriaJun/BVH-Motion-Retargeter"
 

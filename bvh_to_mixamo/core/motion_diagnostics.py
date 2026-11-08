@@ -256,6 +256,28 @@ def inspect_samples(samples, *, fps, length_scale, frame_start=1, comparison_sam
     }
 
 
+def format_contact_text(report, translate=lambda text: text):
+    """Display contact results in the selected language, retaining numeric JSON."""
+    t = translate
+    solver = report['solver']
+    lines = [t('Whole-body Contact Solve'), '',
+        f"{t('Source')}: {report['source_armature']} / {report['source_action']}",
+        f"{t('Compared copy')}: {report['output_armature']}",
+        f"{t('Frame range')}: {report['frame_range'][0]}–{report['frame_range'][1]}",
+        f"{t('Maximum rotation change from source (degrees)')}: {report['maximum_local_change_degrees']:.6g}",
+        f"{t('Maximum root correction (L)')}: {report['maximum_root_shift_L']:.6g}",
+        f"{t('Full interval maximum contact error (world units)')}: {solver['max_contact_error_after']:.6g}",
+        f"{t('Contact target tolerance (world units)')}: {report['contact_tolerance_world']:.6g}",
+        t('All interval samples meet target tolerance') if solver['contact_tolerance_satisfied'] else t('Some interval samples exceed target tolerance'),
+        t('Original motion retained') if solver.get('source_exact_fallback') else t('A bounded correction copy was created'),
+        '', t('Applied contact intervals (bone / mode / frames)')]
+    for contact in report['contact_input']:
+        first, last = contact['declared_frame_range']
+        lines.append(f"{contact['joint']} / {contact['mode']} / {first}–{last}")
+    lines.extend(['', t('Blend boundaries retain source motion; full interval and interior errors are recorded separately.')])
+    return '\n'.join(lines)+'\n'
+
+
 def format_review_text(report, translate=lambda text: text):
     """Readable display; canonical numeric JSON remains a separate Text block."""
     t = translate

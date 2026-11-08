@@ -44,6 +44,13 @@ class Layout:
         assert hasattr(data, name), name
         self.rows.append(("prop", kwargs.get("text", ""), kwargs))
 
+    def prop_search(self, data, name, search_data, search_name, **kwargs):
+        assert hasattr(data, name) and hasattr(search_data, search_name)
+        self.rows.append(("prop_search", kwargs.get("text", ""), kwargs))
+
+    def template_list(self, *args, **kwargs):
+        pass
+
     def operator(self, identifier, **kwargs):
         module, name = identifier.split(".")
         getattr(getattr(bpy.ops, module), name).get_rna_type()

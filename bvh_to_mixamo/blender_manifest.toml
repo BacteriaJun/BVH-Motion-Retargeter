@@ -1,8 +1,8 @@
 schema_version = "1.0.0"
 id = "bvh_to_mixamo"
-version = "4.1.0"
+version = "5.0.0"
 name = "BVH Motion Retargeter"
-tagline = "Edit VMD and retarget BVH to Mixamo, UE4/UE5, VRM"
+tagline = "Solve contacts, edit VMD and retarget BVH motion"
 maintainer = "Junius"
 type = "add-on"
 tags = ["Animation", "Rigging", "Import-Export"]

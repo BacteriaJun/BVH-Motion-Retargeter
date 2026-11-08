@@ -1,6 +1,6 @@
 import os
 
-from bpy.types import Panel
+from bpy.types import Panel, UIList
 
 from ..addon_info import ADDON_VERSION
 from ..core.armature_utils import get_selected_mixamo_armature
@@ -10,9 +10,81 @@ from ..core.paths import get_default_mapping_json_path, get_default_template_fbx
 from ..core.template_loader import TEMPLATE_PRESET_CUSTOM_FBX, TEMPLATE_REGISTRY
 from ..core.ue5_profile import TARGET_UE4_BASIC, TARGET_UE5_BASIC
 from ..core.vrm_profile import TARGET_VRM_BODY
+from ..operators.export_fbx import _get_export_armature
 
 
-def draw_motion_cleanup(layout, scene):
+class BVH_UL_contact_intervals(UIList):
+    def draw_item(self, context, layout, _data, item, _icon, _active_data, _active_property, _index=0, _flt_flag=0):
+        row = TranslatedLayout(layout, context).row(align=True)
+        row.prop(item, "enabled", text="")
+        row.label(text=item.label or item.bone_name or row.t("Contact Interval"), icon="BONE_DATA")
+        row.label(text=f"{item.start_frame}–{item.end_frame}")
+        row.label(text="", icon="CHECKMARK" if item.target_is_captured and item.confirmed else "RADIOBUT_OFF")
+
+
+def draw_contact_workflow(layout, scene, context):
+    box = layout.box()
+    box.label(text="Manual Contact Correction", icon="CONSTRAINT_BONE")
+    row = box.row(align=True)
+    row.prop(scene, "bvh_contact_video_path", text="")
+    row.operator("file.select_contact_video", text="", icon="FILEBROWSER")
+    box.prop(scene, "bvh_contact_video_start_frame")
+    box.operator("bvh.open_contact_video", text="Open Reference Video", icon="FILE_MOVIE")
+    box.label(text="Use the video to mark contact intervals.")
+    row = box.row()
+    row.template_list("BVH_UL_contact_intervals", "", scene, "bvh_contacts", scene, "bvh_contact_index", rows=3)
+    column = row.column(align=True)
+    column.operator("bvh.contact_add", text="", icon="ADD")
+    column.operator("bvh.contact_remove", text="", icon="REMOVE")
+    armature = _get_export_armature(context)
+    if scene.bvh_contacts and 0 <= scene.bvh_contact_index < len(scene.bvh_contacts):
+        contact = scene.bvh_contacts[scene.bvh_contact_index]
+        box.prop(contact, "label")
+        box.prop(contact, "part")
+        if armature is not None:
+            box.prop_search(contact, "bone_name", armature.data, "bones", text=box.t("Contact Bone"), translate=False)
+        else:
+            box.prop(contact, "bone_name")
+        row = box.row(align=True)
+        row.alert = contact.end_frame < contact.start_frame
+        row.prop(contact, "start_frame")
+        row.prop(contact, "end_frame")
+        row = box.row(align=True)
+        row.operator("bvh.contact_set_frame", text="Start at Current Frame").set_start = True
+        row.operator("bvh.contact_set_frame", text="End at Current Frame").set_start = False
+        box.prop(contact, "mode")
+        box.prop(scene, "bvh_contact_point_source")
+        box.operator("bvh.contact_capture", text="Capture Contact & Set Start", icon="CURSOR")
+        if contact.target_is_captured:
+            box.label(text=box.t("Anchor captured at frame {frame}", frame=contact.anchor_frame), icon="CHECKMARK")
+        else:
+            box.label(text="Capture the contact point before solving.", icon="CURSOR")
+        confirm = box.row()
+        confirm.enabled = contact.target_is_captured
+        confirm.prop(contact, "confirmed")
+        if contact.mode == "PLANE":
+            box.prop(contact, "normal")
+        box.prop(scene, "bvh_contact_show_advanced")
+        if scene.bvh_contact_show_advanced:
+            box.prop(contact, "local_point")
+            box.operator("bvh.contact_capture", text="Update Anchor & Set Start").keep_local_point = True
+            box.prop(contact, "target")
+            if contact.owner_armature:
+                box.label(text=box.t("Captured on: {name}", name=contact.owner_armature))
+            box.prop(scene, "bvh_contact_iterations")
+            box.prop(scene, "bvh_contact_tolerance_L")
+    box.prop(scene, "bvh_contact_max_root_L")
+    box.prop(scene, "bvh_contact_max_joint_degrees")
+    box.prop(scene, "bvh_contact_transition_seconds")
+    solve = box.row()
+    solve.enabled = armature is not None and any(c.enabled and c.confirmed and c.target_is_captured for c in scene.bvh_contacts)
+    solve.operator("bvh.solve_contacts", text="Create Contact Correction Copy", icon="CONSTRAINT_BONE")
+    row = box.row(align=True)
+    row.operator("bvh.compare_motion", text="Compare with Source")
+    row.operator("bvh.view_motion_report", text="View Motion Report", icon="TEXT")
+
+
+def draw_motion_cleanup(layout, scene, context):
     box = layout.box()
     box.label(text="Motion Review / Cleanup", icon="GRAPH")
     box.operator("bvh.audit_motion", text="Inspect Export Range", icon="VIEWZOOM")
@@ -34,6 +106,7 @@ def draw_motion_cleanup(layout, scene):
     sub.prop(scene, "bvh_gap_video_confirmed")
     sub.operator("bvh.repair_root_gap", text="Create Root Repair Copy")
     sub.label(text="Needs trusted frames on both sides; no tail prediction.")
+    draw_contact_workflow(layout, scene, context)
 
 
 def draw_vmd_export(layout, scene):
@@ -56,7 +129,7 @@ def draw_vmd_export(layout, scene):
     box.operator("bvh.export_vmd", text="Export VMD", icon="EXPORT")
 
 
-def draw_vmd_workflow(layout, scene):
+def draw_vmd_workflow(layout, scene, context):
     box = layout.box()
     box.label(text="1. VMD Source", icon="IMPORT")
     row = box.row(align=True)
@@ -70,7 +143,7 @@ def draw_vmd_workflow(layout, scene):
     if scene.bvh_vmd_import_mode == "PREVIEW":
         box.label(text="Reference FK geometry; native MMD IK is not evaluated.", icon="INFO")
         box.label(text="Use a matching MMD rig for final model proportions.")
-    draw_motion_cleanup(layout, scene)
+    draw_motion_cleanup(layout, scene, context)
     draw_vmd_export(layout, scene)
 
 
@@ -92,7 +165,7 @@ class MIXAMO_PT_panel(Panel):
         layout.prop(scene, "bvh_ui_language", text="Language / 界面语言")
         layout.prop(scene, "bvh_source_format", expand=True)
         if scene.bvh_source_format == "VMD":
-            draw_vmd_workflow(layout, scene)
+            draw_vmd_workflow(layout, scene, context)
             return
 
         box = layout.box()
@@ -211,7 +284,7 @@ class MIXAMO_PT_panel(Panel):
         row.operator("mixamo.export_mixamo_fbx", text="Export Mixamo FBX", icon="ARMATURE_DATA")
         row.operator("mixamo.export_ue5_fbx", text="Export UE5 FBX", icon="EXPORT")
         box.operator("mixamo.export_ue4_fbx", text="Export UE4 FBX", icon="EXPORT")
-        draw_motion_cleanup(layout, scene)
+        draw_motion_cleanup(layout, scene, context)
         draw_vmd_export(layout, scene)
 
         layout.separator()

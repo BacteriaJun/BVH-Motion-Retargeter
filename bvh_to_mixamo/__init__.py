@@ -2,6 +2,7 @@ import bpy
 from bpy.app.handlers import persistent
 
 from .addon_info import ADDON_NAME, ADDON_VERSION
+from .core.contact_settings import register_contact_settings, unregister_contact_settings
 from .core.i18n import language_changed, register_i18n, unregister_i18n
 from .core.logger import log_info
 from .core.template_loader import migrate_legacy_template_selection
@@ -13,12 +14,12 @@ from .ui import classes as ui_classes
 bl_info = {
     "name": "BVH Motion Retargeter",
     "author": "Junius",
-    "version": (4, 1, 0),
+    "version": (5, 0, 0),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > BVH Retarget",
     "description": (
         "A Blender add-on for converting BVH motion capture data to Mixamo, "
-        "UE4/UE5 and VRM rigs, with editable VMD and bounded motion cleanup."
+        "UE4/UE5 and VRM rigs, with editable VMD and whole-body contact solving."
     ),
     "warning": "",
     "doc_url": "https://github.com/BacteriaJun/BVH-Motion-Retargeter",
@@ -53,6 +54,7 @@ def _deferred_initialize():
 
 def register():
     register_properties()
+    register_contact_settings()
     register_i18n()
     if not _initialize_project() and not bpy.app.timers.is_registered(_deferred_initialize):
         bpy.app.timers.register(_deferred_initialize, first_interval=0.0)
@@ -74,6 +76,7 @@ def unregister():
     if _on_project_load in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(_on_project_load)
     unregister_i18n()
+    unregister_contact_settings()
     unregister_properties()
     log_info(f'{ADDON_NAME} v{VERSION} unregistered')
 

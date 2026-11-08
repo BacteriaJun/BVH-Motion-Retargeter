@@ -210,6 +210,14 @@ class UILayoutStub:
         assert hasattr(owner, name), f"UI refers to missing property {name}"
         self.properties.append(name)
 
+    def prop_search(self, owner, name, search_owner, search_name, **kwargs):
+        assert hasattr(owner, name) and hasattr(search_owner, search_name)
+        self.properties.append(name)
+
+    def template_list(self, identifier, list_id, owner, property_name, active_owner, active_property, **kwargs):
+        assert hasattr(owner, property_name) and hasattr(active_owner, active_property)
+        assert hasattr(bpy.types, identifier), identifier
+
     def operator(self, name, **kwargs):
         category, operator = name.split(".")
         getattr(getattr(bpy.ops, category), operator).get_rna_type()
@@ -249,6 +257,26 @@ def main(output):
     root_curves = action_values(source_rig, location=True)
     finger_curves = action_values(source_rig, finger=True)
     checks["registered_VMD_preview_import_created_editable_Action"] = True
+    # Exercise the actual contact buttons with RNA collection entries, not just
+    # the solver's dictionary API used by the geometry regression group.
+    scene.frame_set(scene.frame_start)
+    source_rig.data.bones.active = source_rig.data.bones['左足首']
+    invoke(bpy.ops.bvh.contact_add)
+    invoke(bpy.ops.bvh.contact_capture)
+    contact = scene.bvh_contacts[scene.bvh_contact_index]
+    contact.end_frame = scene.frame_end
+    contact.confirmed = True
+    invoke(bpy.ops.bvh.solve_contacts)
+    contact_copy = bpy.context.view_layer.objects.active
+    assert contact_copy is not source_rig and action_values(source_rig) == original_curves
+    contact_report = json.loads(bpy.data.texts['BVH_Last_Motion_Report'].as_string())
+    assert contact_report['schema'] == 'whole-body-contact-copy-v1'
+    assert contact_report['source_animation_unchanged'] and scene.bvh_review_source == source_rig
+    checks['registered_contact_capture_solve_copy_and_saved_report'] = True
+    scene.bvh_contacts.clear()
+    scene.bvh_contact_index = 0
+    bpy.context.view_layer.objects.active = source_rig
+    scene.bvh_last_output_armature = source_rig.name
     scene.bvh_cleanup_window = 0.12
     scene.bvh_cleanup_strength = 0.8
     scene.bvh_cleanup_cap = 3.0

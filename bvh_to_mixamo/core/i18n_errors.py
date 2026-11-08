@@ -221,3 +221,17 @@ ERROR_TRANSLATIONS = {'An Action is required.': '需要一个动作。',
  'cap_degrees': '角度上限',
  'leg_length': '腿长',
  'cap_L': '位移上限'}
+
+ERROR_TRANSLATIONS.update({
+    'Whole-body Contact Solve': '全身接触解算',
+    'Maximum root correction (L)': '最大根位移修正（参考长度倍数）',
+    'Full interval maximum contact error (world units)': '完整区间最大接触误差（世界单位）',
+    'Contact target tolerance (world units)': '接触目标容差（世界单位）',
+    'All interval samples meet target tolerance': '完整区间采样均满足目标容差',
+    'Some interval samples exceed target tolerance': '部分区间采样超过目标容差',
+    'Original motion retained': '已保留原始动作',
+    'A bounded correction copy was created': '已生成有界修正副本',
+    'Applied contact intervals (bone / mode / frames)': '参与求解的接触区间（骨骼／模式／帧）',
+    'Blend boundaries retain source motion; full interval and interior errors are recorded separately.':
+        '混合边界保留源动作；完整区间和内部区间的误差分别记录。',
+})

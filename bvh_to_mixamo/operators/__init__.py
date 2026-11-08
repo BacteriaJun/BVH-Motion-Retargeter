@@ -1,3 +1,5 @@
+from .contact_edit import classes as contact_edit_classes
+from .contact_solve import classes as contact_solve_classes
 from .convert import MIXAMO_OT_convert
 from .export_fbx import (
     MIXAMO_OT_export_fbx,
@@ -20,7 +22,7 @@ from .motion_cleanup import (
 )
 from .vmd_io import BVH_OT_export_vmd, BVH_OT_import_vmd, FILE_OT_select_vmd_input, FILE_OT_select_vmd_output
 
-classes = (
+classes = contact_edit_classes + contact_solve_classes + (
     BVH_OT_import_vmd,
     BVH_OT_export_vmd,
     FILE_OT_select_vmd_input,

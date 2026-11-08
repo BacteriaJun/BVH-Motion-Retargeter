@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.0.0 (candidate)
+
+- Add editable, confirmed multi-contact tracks with bone-head and 3D Cursor anchor capture.
+- Add NumPy-only temporal whole-body contact solving with point/pivot and sliding-plane constraints, bounded changes and source fallback.
+- Create separate correction Actions and linked character mesh copies; retain source animation and VMD auxiliary records.
+- Restrict preserved-VMD edits to exportable source-session DOFs and verify actual Action/FK writeback.
+- Add video-reference access, bilingual contact reports and Blender 4.2/5.x contact/export regression coverage.
+
 ## 4.1.0 (candidate)
 
 - Added whole-body motion inspection over every frame and bone in the selected range.

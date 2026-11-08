@@ -30,6 +30,7 @@ MAX_MEMBERS = 100_000
 NATIVE_REPORTS = (
     "vmd/verification.json",
     "cleanup/cleanup_verification.json",
+    "contacts/contact_verification.json",
     "fbx/fbx_verification.json",
     "operators/verification.json",
     "motion_review/verification.json",
@@ -40,6 +41,16 @@ NATIVE_REPORTS = (
     "i18n/i18n_report.json",
     "templates/verification.json",
 )
+CONTACT_REPORT_CHECKS = frozenset({
+    "inert_unknown_no_automatic_support",
+    "two_point_full_original_range_root_only",
+    "rest_transform_uniform_scale_nonzero_material_point",
+    "plane_normal_correction_preserves_tangential_slide",
+    "inclusive_selected_range_and_outside_exact",
+    "conflicting_invalid_binding_atomic_source_preservation",
+    "zero_root_and_joint_budget_preservation",
+    "VMD_nonroot_center_groove_translations_and_export",
+})
 NAMED_REPORT_CHECKS = {
     "motion_review/verification.json": frozenset({
         "all_source_frames_and_bones_inspected_without_animation_changes",
@@ -294,6 +305,10 @@ def verify_reports(directory, expected_version=None):
                 or any(not isinstance(c, dict) or c.get("passed") is not True for c in checks)
             ):
                 raise RuntimeError("Collected native failures or missing checks: " + relative)
+        if relative == "contacts/contact_verification.json" and (
+            not isinstance(checks, list) or {check.get("id") for check in checks} != CONTACT_REPORT_CHECKS
+        ):
+            raise RuntimeError("Contact report is missing required native scenarios")
         if relative == "adversarial/report.json" and data.get("source_file_unchanged") is not True:
             raise RuntimeError("The adversarial source was modified")
         validated.append(relative)
