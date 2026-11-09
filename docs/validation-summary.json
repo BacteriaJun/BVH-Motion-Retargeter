@@ -1,78 +1,54 @@
 {
-  "version": "4.1.0",
-  "status": "local_candidate",
-  "verification_date": "2026-11-08",
-  "tested_runtime_commit": "19f1cb35be46d2d776c4f3137031ddbe524ee6e5",
-  "public_main_baseline": "dc4775ba844ec519382bb58fb852fc36c22d387a",
-  "runtime_scope": "release/v4.1.0-prep; stable runtime only",
-  "unit_tests_passed": 68,
+  "version": "5.0.0",
+  "verification_date": "2026-11-09",
+  "native_tested_runtime_commit": "cfe55e8423641b92498726011465d4862b1a1691",
+  "unit_tests_passed": 94,
   "ruff_passed": true,
   "compile_passed": true,
-  "install_zip_sha256": "33b338981f07157c5eb62bf29d75f782390b2249cde885d3ce3c8a47dccdaf52",
-  "install_zip_bytes": 5471220,
-  "deterministic_rebuild": true,
-  "fresh_source_archive_rebuild_byte_exact": true,
+  "install_zip_sha256": "e11c850f2e0f438cb397fd4a83d0d39f307eb3c911dfe6612009b4951f14452a",
+  "install_zip_bytes": 5507776,
   "bundled_templates": [
     "Black",
     "White"
   ],
   "local_native": {
-    "4.2.0": {
-      "all_passed": true,
-      "workflow_groups": [
-        "vmd",
-        "cleanup",
-        "fbx",
-        "retarget",
-        "character",
-        "operators",
-        "motion_review",
-        "i18n",
-        "templates",
-        "adversarial",
-        "install"
-      ],
-      "exact_install_zip_tested": true,
-      "isolated_user_preferences": true
-    },
-    "5.1.2": {
-      "all_passed": true,
-      "workflow_groups": [
-        "vmd",
-        "cleanup",
-        "fbx",
-        "retarget",
-        "character",
-        "operators",
-        "motion_review",
-        "i18n",
-        "templates",
-        "adversarial",
-        "install"
-      ],
-      "exact_install_zip_tested": true,
-      "isolated_user_preferences": true
-    }
+    "platform": "macOS arm64",
+    "blender_versions": [
+      "4.2.0",
+      "5.1.2"
+    ],
+    "workflow_groups_per_version": 13,
+    "passed_groups": 26,
+    "exact_install_zip_tested": true
   },
-  "real_capture_compatibility": {
-    "BVH_count": 9,
-    "VMD_count": 2,
-    "total_original_frames": 10830,
-    "source_files_and_actions_unchanged": true,
-    "VMD_untouched_byte_exact_count": 2,
-    "scope": "Full-range read-only inspection compatibility and source preservation",
-    "private_data_bundled": false
+  "CI": {
+    "workflow": "../.github/workflows/ci.yml",
+    "platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "blender_versions": [
+      "4.2.0",
+      "5.1.2"
+    ],
+    "workflow_groups_per_version": 13,
+    "results_url": "https://github.com/BacteriaJun/BVH-Motion-Retargeter/actions/workflows/ci.yml"
   },
-  "platforms_tested": [
-    "macOS arm64"
+  "coverage": [
+    "VMD roundtrip",
+    "rotation continuity and interval repair",
+    "contact solving",
+    "motion review",
+    "denoising",
+    "FBX profiles",
+    "skinned character pipeline",
+    "operators",
+    "language switching",
+    "template migration",
+    "isolated installation"
   ],
-  "remote_candidate_CI_completed": false,
-  "configured_CI_platforms": [
-    "ubuntu-24.04",
-    "windows-2022"
-  ],
-  "MMD_native_playback_verified": false,
-  "Unreal_Editor_playback_verified": false,
-  "automatic_full_body_dynamics_repair_validated": false,
-  "historical_4_0_0_record": "validation-summary-4.0.0.json"
+  "historical_records": [
+    "validation-summary-4.1.0.json",
+    "validation-summary-4.0.0.json"
+  ]
 }

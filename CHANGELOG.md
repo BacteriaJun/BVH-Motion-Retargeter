@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.0.0 (candidate)
+## 5.0.0
 
 - Add arm rotation inspection, pose-preserving quaternion continuity copies and confirmed bounded-duration spin-error interval repair, with protected channels, native writeback checks and VMD/FBX regressions.
 
@@ -8,10 +8,7 @@
 - Add NumPy-only temporal whole-body contact solving with point/pivot and sliding-plane constraints, bounded changes and source fallback.
 - Create separate correction Actions and linked character mesh copies; retain source animation and VMD auxiliary records.
 - Restrict preserved-VMD edits to exportable source-session DOFs and verify actual Action/FK writeback.
-- Add video-reference access, bilingual contact reports and Blender 4.2/5.x contact/export regression coverage.
-
-## 4.1.0 (candidate)
-
+- Add video-reference access and bilingual contact reports.
 - Added whole-body motion inspection over every frame and bone in the selected range.
 - Added aligned comparison against a source rig, with maximum/RMS local-rotation and world bone-head changes and scene-frame locations.
 - Added readable Chinese/English reports and project-persistent comparison settings.

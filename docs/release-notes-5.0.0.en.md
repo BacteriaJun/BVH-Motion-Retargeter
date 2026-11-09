@@ -1,17 +1,16 @@
 # BVH Motion Retargeter 5.0.0
 
-5.0 connects contact editing, whole-body temporal solving and VMD/FBX output in one Blender workflow.
+Edit captured motion, correct contacts and arm spins, and export VMD or FBX from Blender.
 
-- Add arm-rotation inspection and two spin-repair modes: continuous rotation representation retains sampled poses; confirmed bad intervals are rebuilt between trusted poses, preserving other bones and translation tracks.
-- Add manually confirmed contact tracks with editable owner bones, local points, world anchors, intervals and plane normals, saved in the `.blend`.
-- Jointly solve root translation and ancestor rotations across time, with regularized correction velocity and acceleration.
-- Use point and sliding-plane modes for heel, toe, knee, palm or custom contacts.
-- Capture anchors from a bone head or the 3D Cursor; set root/rotation limits, blend duration and target tolerance.
-- Create a separate corrected armature and Action. Linked character mesh objects are copied and redirected to the result while sharing their geometry data.
-- Keep preserved-VMD edits within the imported session's exportable bone mapping, retaining other translation tracks and morph, camera, light, shadow and IK-switch sections.
-- Open a video reference, inspect English/Chinese summaries and check per-frame limits and actual Action writeback.
-- Retain Mixamo, UE4, UE5 and VRM workflows and the black/white character templates.
+- Inspect arm rotations and create a rotation-continuity copy that retains integer-frame poses. Rebuild confirmed capture errors between trusted poses on both sides, for intervals up to **3 seconds**. Inspection leaves normal arm circles unchanged.
+- Author manually confirmed heel, toe, knee, palm and custom contact intervals, saved with the `.blend`.
+- Jointly solve root translation and contact-chain rotations across time, with smooth changes to the correction.
+- Use fixed-point or sliding-plane contacts, with root/rotation limits, blend duration and contact tolerance controls.
+- Create separate corrected armatures and Actions, with linked character mesh copies that share geometry.
+- Refine imported VMD while preserving untouched tracks and other VMD sections, or create new FK VMD motion.
+- Export Mixamo, UE4 and UE5 FBX; retain VRM body retargeting and Black/White character templates.
+- Open reference footage, compare with the source and inspect English or Chinese motion reports.
 
-Add and confirm contacts, create the correction copy, then inspect and refine or export it. Full-interval and blend-interior residuals are reported separately, including samples that remain outside the requested tolerance.
+Requires **Blender 4.2 or later**. Download the installation ZIP from [GitHub Releases](https://github.com/BacteriaJun/BVH-Motion-Retargeter/releases/latest), use **Edit → Preferences → Add-ons / Extensions → Install from Disk**, then enable the add-on. Open **3D Viewport → N → BVH Retarget** and choose the interface language.
 
-Supports Blender 4.2 and later. The solver uses Blender's bundled NumPy; no additional model weights or SciPy installation is needed.
+See the [user workflows](https://github.com/BacteriaJun/BVH-Motion-Retargeter/blob/V5.0.0/README.md#common-workflows) for VMD, BVH/FBX, contacts and arm-spin repair.

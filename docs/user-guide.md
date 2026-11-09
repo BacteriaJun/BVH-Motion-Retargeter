@@ -21,7 +21,19 @@ Under **Motion Review / Cleanup**, use **Inspect Export Range** for the active a
 
 Select **View Motion Report** to open `BVH_Motion_Review_Summary` in a Blender Text Editor. It follows the add-on language selector. Numeric results are stored separately in `BVH_Last_Motion_Report`; save the `.blend` to retain the report and source selection.
 
-The report measures changes relative to the chosen source. Its local-angle difference does not measure error against an unknown clean motion. It also identifies discontinuities and under-sampled half-turn increments; it does not infer support from low speed alone. Inspection and comparison preserve source Actions and restore the scene frame/subframe.
+The report measures changes relative to the chosen source and identifies discontinuities and under-sampled half-turn increments. Inspection preserves source Actions and restores the scene frame/subframe.
+
+## Arm rotation repair
+
+In Pose Mode, select the affected arm, forearm or wrist bones. Under **Arm Rotation / Spin Repair**, inspect the motion and source video. Use **Create Rotation Continuity Copy** when the sampled poses are correct but interpolation spins between them. For incorrect captured poses, mark the first and last bad frames, confirm the error and choose **Create Rotation Error Repair Copy**. The adjacent frames must be trusted; repair intervals can be up to three seconds.
+
+Both operations create a separate copy. Select that result for further editing or export. See [rotation repair](rotation-repair.md) for the channel and interpolation details.
+
+## Contact correction
+
+Select the animated armature and open **Manual Contact Correction**. Add a contact, choose its bone and place the 3D Cursor at the heel, toe, knee or palm point. At the start frame, capture the contact and world anchor; set the end frame, choose point pinning or sliding-plane mode, then confirm it. Add other simultaneous contacts before selecting **Create Contact Correction Copy**.
+
+Use point mode for a planted point or a toe pivot; use plane mode when movement along the surface should remain. Keep airborne intervals unconfirmed. Compare the result with the source and inspect its motion report before export. Contacts and reports are saved in the `.blend`. See [contact solving](contact_solver.md).
 
 ## Basic conversion
 
