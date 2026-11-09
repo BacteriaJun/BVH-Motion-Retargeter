@@ -134,3 +134,7 @@ The CI configuration runs repository checks and native Blender 4.2.0/5.1.2 regre
 **Author:** Junius Tang / [BacteriaJun](https://github.com/BacteriaJun)
 
 **License:** [MIT](LICENSE)
+
+### Arm spins and rotation errors
+
+Use **Motion Review / Cleanup → Arm Rotation / Spin Repair**. Select the affected pose bones (default), or disable the selected-only option to match recognized arm chains. Inspect the motion and video first. **Create Rotation Continuity Copy** retains integer-frame poses and replaces selected rotation channels with continuous-sign quaternion keys. For incorrect sampled poses, mark the bad frames, confirm the capture error, then use **Create Rotation Error Repair Copy**; adjacent trusted poses bracket the replacement, up to three seconds. Normal full arm circles are never deleted by inspection alone. See [rotation repair](docs/rotation-repair.md).

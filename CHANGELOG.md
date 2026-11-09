@@ -2,6 +2,8 @@
 
 ## 5.0.0 (candidate)
 
+- Add arm rotation inspection, pose-preserving quaternion continuity copies and confirmed bounded-duration spin-error interval repair, with protected channels, native writeback checks and VMD/FBX regressions.
+
 - Add editable, confirmed multi-contact tracks with bone-head and 3D Cursor anchor capture.
 - Add NumPy-only temporal whole-body contact solving with point/pivot and sliding-plane constraints, bounded changes and source fallback.
 - Create separate correction Actions and linked character mesh copies; retain source animation and VMD auxiliary records.

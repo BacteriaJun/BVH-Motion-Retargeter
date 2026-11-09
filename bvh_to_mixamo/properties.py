@@ -1,3 +1,5 @@
+import json
+
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
 
@@ -19,6 +21,23 @@ from .core.ue5_profile import (
     UE5_ROOT_PELVIS,
 )
 from .core.vrm_profile import TARGET_VRM_BODY
+
+
+def invalidate_rotation_confirmation(self, _context):
+    self.bvh_rotation_error_confirmed = False
+
+
+def confirm_rotation_source(self, context):
+    if self.bvh_rotation_error_confirmed:
+        from .core.rotation_repair_blender import rotation_bones
+        from .operators.export_fbx import _get_export_armature
+        rig = _get_export_armature(context)
+        try:
+            names = rotation_bones(rig, self.bvh_rotation_selected_only)
+        except ValueError:
+            names = []
+        self.bvh_rotation_confirmation_owner = rig.name if rig else ''
+        self.bvh_rotation_confirmation_bones = json.dumps(names, ensure_ascii=False)
 
 
 def register_properties():
@@ -408,10 +427,38 @@ def register_properties():
         default=False,
         description="Confirm these short samples are capture errors, with trusted samples on both sides. Actual jumps and camera cuts must not be reconstructed.",
     )
+    bpy.types.Scene.bvh_rotation_selected_only = localized_property(
+        BoolProperty, name="Only Selected Rotation Bones", default=True,
+        description="Otherwise process recognized shoulder, arm, forearm and wrist bones.",
+        update=invalidate_rotation_confirmation,
+    )
+    bpy.types.Scene.bvh_rotation_bad_start = localized_property(
+        IntProperty, name="First Bad Rotation Frame", default=7, update=invalidate_rotation_confirmation,
+    )
+    bpy.types.Scene.bvh_rotation_bad_end = localized_property(
+        IntProperty, name="Last Bad Rotation Frame", default=9, update=invalidate_rotation_confirmation,
+    )
+    bpy.types.Scene.bvh_rotation_max_seconds = localized_property(
+        FloatProperty, name="Maximum Repair Duration (seconds)", default=3., min=.1, max=3.,
+        update=invalidate_rotation_confirmation,
+    )
+    bpy.types.Scene.bvh_rotation_confirmation_owner = StringProperty(default='', options={'HIDDEN'})
+    bpy.types.Scene.bvh_rotation_confirmation_bones = StringProperty(default='', options={'HIDDEN'})
+    bpy.types.Scene.bvh_rotation_error_confirmed = localized_property(
+        BoolProperty, name="Confirmed Incorrect Rotation in Video", default=False,
+        update=confirm_rotation_source,
+    )
 
 
 def unregister_properties():
     for prop in [
+        "bvh_rotation_selected_only",
+        "bvh_rotation_bad_start",
+        "bvh_rotation_bad_end",
+        "bvh_rotation_max_seconds",
+        "bvh_rotation_confirmation_owner",
+        "bvh_rotation_confirmation_bones",
+        "bvh_rotation_error_confirmed",
         "bvh_ui_language",
         "bvh_source_format",
         "bvh_vmd_input_path",

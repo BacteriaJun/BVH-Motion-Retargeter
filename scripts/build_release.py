@@ -51,6 +51,8 @@ CODE_FILES = frozenset(
         "core/motion_math.py",
         "core/motion_diagnostics.py",
         "core/motion_review.py",
+        "core/rotation_repair.py",
+        "core/rotation_repair_blender.py",
         "core/paths.py",
         "core/retarget_engine.py",
         "core/template_loader.py",
@@ -69,6 +71,7 @@ CODE_FILES = frozenset(
         "operators/template.py",
         "operators/vmd_io.py",
         "operators/motion_cleanup.py",
+        "operators/rotation_repair.py",
         "ui/__init__.py",
         "ui/panel.py",
     }

@@ -289,6 +289,53 @@ TRANSLATIONS = {
 }
 
 TRANSLATIONS.update({
+    "Rotation repair limits are at most three seconds and 180 degrees.": "旋转修复区间最长三秒，最大姿态改动为180度。",
+    "Confirm the selected rotation interval is a capture error first.": "请先确认所选旋转区间是捕捉错误。",
+    "Rotation repair sample IDs must be integers.": "旋转修复帧号需为整数。",
+    "Rotation repair needs trusted source samples on both sides; terminal tails are not repaired.": "修复区间两侧需有可信原始帧，不能重建没有后侧参考的尾段。",
+    "Confirmed rotation interval exceeds the duration limit.": "确认的旋转异常区间超过时长上限。",
+    "Trusted rotation endpoints are near 180 degrees apart; shortest-path direction is ambiguous.": "两侧可信姿态接近相差180度，无法可靠选择旋转方向，请缩小区间并检查参考帧。",
+    "Proposed rotation repair exceeds the source-relative angular budget.": "拟议旋转修复超过允许的源相对角度改动。",
+    "Rotation tracks require 1–100,000 source samples.": "旋转轨道需包含1至100000个原始采样。",
+    "Rotation samples must be finite nonzero wxyz quaternions.": "旋转采样需为有限非零的wxyz四元数。",
+    "Rotation repair exceeds the one-million bone-sample budget.": "旋转修复超过一百万骨骼采样预算。",
+    "Rotation writeback does not match the requested pose.": "旋转回写姿态与目标不一致。"
+})
+
+TRANSLATIONS.update({
+    "Arm Rotation / Spin Repair": "手臂旋转／绕圈修复",
+    "Only Selected Rotation Bones": "仅处理选中的旋转骨骼",
+    "Otherwise process recognized shoulder, arm, forearm and wrist bones.": "未勾选时处理可识别的肩、上臂、前臂和手腕骨骼。",
+    "Inspect Arm Rotations": "检查手臂旋转",
+    "Create Rotation Continuity Copy": "创建旋转连续化副本",
+    "Keep sampled poses; remove rotation representation flips.": "保留采样姿态，消除旋转表示跳变。",
+    "First Bad Rotation Frame": "旋转异常开始帧",
+    "Last Bad Rotation Frame": "旋转异常结束帧",
+    "Current Frame Is First Bad": "当前帧设为异常开始",
+    "Current Frame Is Last Bad": "当前帧设为异常结束",
+    "Maximum Repair Duration (seconds)": "最长修复区间（秒）",
+    "Confirmed Incorrect Rotation in Video": "已对照视频确认此段旋转错误",
+    "Create Rotation Error Repair Copy": "创建旋转异常修复副本",
+    "Rebuild the marked error between trusted frames on both sides.": "在两侧可信帧之间重建标记的异常旋转。",
+    "Set Rotation Error Boundary": "设置旋转异常边界",
+    "Rotation measurements saved. Review the source video before replacing a motion interval.": "旋转测量已保存，请对照原视频确认需要替换的区间。",
+    "Created a rotation repair copy. Review the result before export.": "已创建旋转修正副本，请检查效果后导出。",
+    "Confirm the rotation error on the selected source armature and bones first.": "请先在当前源骨架及骨骼上确认旋转异常。",
+    "Measurements identify candidates, not confirmed capture errors.": "测量标记待检查区间，需对照原动作确认。",
+    "Peak angular speed (degrees/s)": "峰值角速度（度／秒）",
+    "Sampled poses retained": "已保留采样姿态",
+    "Rebuilt error interval": "已重建异常区间",
+    "Selected rotation channels use continuous quaternion keys; other channels are retained.": "所选旋转轨道已改用连续四元数关键帧，其他轨道保留。",
+    "Actual writeback error (degrees)": "实际回写误差（度）",
+    "Select the affected pose bones, or use a recognized arm skeleton.": "请选择需要处理的姿态骨骼，或使用可识别的手臂骨架。",
+    "Select valid rotation bones to repair.": "请选择有效的旋转骨骼。",
+    "Selected rotation bones are not mapped for preserved VMD export.": "所选旋转骨骼不在保留原 VMD 的可导出映射中。",
+    "Bake constraints, drivers and NLA mixing before rotation repair.": "请先烘焙约束、驱动和 NLA 混合，再修正旋转。",
+    "Bake rotation F-Curve modifiers before rotation repair.": "请先烘焙旋转 F 曲线修改器，再修正旋转。",
+    "Rotation interval frames must be integers.": "旋转异常区间需使用整数帧。"
+})
+
+TRANSLATIONS.update({
     "Manual Contact Correction": "手动接触修正",
     "Contact Interval": "接触区间",
     "Contact Label": "接触名称",

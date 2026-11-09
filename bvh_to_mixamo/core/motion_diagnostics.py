@@ -256,6 +256,29 @@ def inspect_samples(samples, *, fps, length_scale, frame_start=1, comparison_sam
     }
 
 
+def format_rotation_text(report, translate=lambda text: text):
+    t = translate
+    lines = [t('Arm Rotation / Spin Repair'), '',
+             f"{t('Source')}: {report['source_armature']} / {report['source_action']}",
+             f"{t('Frame range')}: {report['frame_range'][0]}–{report['frame_range'][1]}"]
+    if report['schema'] == 'rotation-track-review-v1':
+        lines.append(t('Measurements identify candidates, not confirmed capture errors.'))
+        for name, track in report['tracks'].items():
+            lines.append(f"{name}: {t('Peak angular speed (degrees/s)')} = {track['max_speed_degrees_per_second']:.6g}")
+            for candidate in track['candidates'][:8]:
+                first, last = candidate['start_sample'], candidate['end_sample']
+                lines.append(f"  {report['frame_range'][0]+first}–{report['frame_range'][0]+last}")
+    else:
+        lines.extend([f"{t('Compared copy')}: {report['result_armature']}",
+                      t('Sampled poses retained') if report['mode'] == 'REPRESENTATION_ONLY'
+                      else f"{t('Rebuilt error interval')}: {report['bad_frame_range']}"])
+        for name, repair in report['repairs'].items():
+            lines.append(f"{name}: {repair['bracket_path_degrees_before']:.6g}° → {repair['bracket_path_degrees_after']:.6g}°")
+        lines.append(t('Selected rotation channels use continuous quaternion keys; other channels are retained.'))
+        lines.append(f"{t('Actual writeback error (degrees)')}: {report['actual_writeback_max_error_degrees']:.6g}")
+    return '\n'.join(lines) + '\n'
+
+
 def format_contact_text(report, translate=lambda text: text):
     """Display contact results in the selected language, retaining numeric JSON."""
     t = translate

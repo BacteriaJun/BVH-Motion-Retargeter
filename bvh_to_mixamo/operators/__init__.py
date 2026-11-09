@@ -20,9 +20,10 @@ from .motion_cleanup import (
     BVH_OT_repair_root_gap,
     BVH_OT_view_motion_report,
 )
+from .rotation_repair import classes as rotation_repair_classes
 from .vmd_io import BVH_OT_export_vmd, BVH_OT_import_vmd, FILE_OT_select_vmd_input, FILE_OT_select_vmd_output
 
-classes = contact_edit_classes + contact_solve_classes + (
+classes = contact_edit_classes + contact_solve_classes + rotation_repair_classes + (
     BVH_OT_import_vmd,
     BVH_OT_export_vmd,
     FILE_OT_select_vmd_input,

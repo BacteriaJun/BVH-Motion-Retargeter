@@ -31,6 +31,7 @@ NATIVE_REPORTS = (
     "vmd/verification.json",
     "cleanup/cleanup_verification.json",
     "contacts/contact_verification.json",
+    "rotations/rotation_repair_verification.json",
     "fbx/fbx_verification.json",
     "operators/verification.json",
     "motion_review/verification.json",
@@ -51,6 +52,7 @@ CONTACT_REPORT_CHECKS = frozenset({
     "zero_root_and_joint_budget_preservation",
     "VMD_nonroot_center_groove_translations_and_export",
 })
+ROTATION_REPORT_CHECKS = frozenset({'registered_UI_confirmation_binding_report_and_blend_persistence', 'quaternion_sign_continuity_not_pose_error', 'representation_only_removes_Euler_branch_flip_preserves_true_circle', 'unconfirmed_invalid_tail_and_unsupported_atomic_refusal', 'linked_skin_copy_and_FBX_reimport', 'VMD_preservation_and_mapped_rotation_reimport', 'half_turn_direction_ambiguity_refused', 'Euler_full_turn_interval_truth_and_protected_channels'})
 NAMED_REPORT_CHECKS = {
     "motion_review/verification.json": frozenset({
         "all_source_frames_and_bones_inspected_without_animation_changes",
@@ -309,6 +311,10 @@ def verify_reports(directory, expected_version=None):
             not isinstance(checks, list) or {check.get("id") for check in checks} != CONTACT_REPORT_CHECKS
         ):
             raise RuntimeError("Contact report is missing required native scenarios")
+        if relative == "rotations/rotation_repair_verification.json" and (
+            not isinstance(checks, list) or {check.get("id") for check in checks} != ROTATION_REPORT_CHECKS
+        ):
+            raise RuntimeError("Rotation report is missing required native scenarios")
         if relative == "adversarial/report.json" and data.get("source_file_unchanged") is not True:
             raise RuntimeError("The adversarial source was modified")
         validated.append(relative)

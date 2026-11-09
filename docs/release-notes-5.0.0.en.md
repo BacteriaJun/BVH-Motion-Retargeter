@@ -2,6 +2,7 @@
 
 5.0 connects contact editing, whole-body temporal solving and VMD/FBX output in one Blender workflow.
 
+- Add arm-rotation inspection and two spin-repair modes: continuous rotation representation retains sampled poses; confirmed bad intervals are rebuilt between trusted poses, preserving other bones and translation tracks.
 - Add manually confirmed contact tracks with editable owner bones, local points, world anchors, intervals and plane normals, saved in the `.blend`.
 - Jointly solve root translation and ancestor rotations across time, with regularized correction velocity and acceleration.
 - Use point and sliding-plane modes for heel, toe, knee, palm or custom contacts.

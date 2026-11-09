@@ -8,7 +8,7 @@ from bpy.types import Operator
 from ..core.animation_utils import pose_bone_selected
 from ..core.i18n import LocalizedOperator, tr, translated_report
 from ..core.motion_cleanup import cleanup_rotations, repair_root_gap
-from ..core.motion_diagnostics import format_contact_text, format_review_text
+from ..core.motion_diagnostics import format_contact_text, format_review_text, format_rotation_text
 from ..core.motion_review import review_motion
 from .export_fbx import _get_export_armature
 from .vmd_io import _save_report
@@ -83,6 +83,10 @@ class BVH_OT_view_motion_report(LocalizedOperator, Operator):
             text = (bpy.data.texts.get("BVH_Contact_Solve_Summary") or bpy.data.texts.new("BVH_Contact_Solve_Summary"))
             text.clear()
             text.write(format_contact_text(report, lambda message: tr(message, context)))
+        elif report.get('schema') in {'rotation-track-review-v1', 'rotation-interval-copy-v1'}:
+            text = bpy.data.texts.get('BVH_Rotation_Repair_Summary') or bpy.data.texts.new('BVH_Rotation_Repair_Summary')
+            text.clear()
+            text.write(format_rotation_text(report, lambda message: tr(message, context)))
         context.area.type = "TEXT_EDITOR"
         context.space_data.text = text
         return {"FINISHED"}

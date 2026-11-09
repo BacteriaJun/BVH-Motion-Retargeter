@@ -207,6 +207,10 @@ class RuntimeBootstrapTests(unittest.TestCase):
                 result = {"passed": len(fetch.CONTACT_REPORT_CHECKS), "total": len(fetch.CONTACT_REPORT_CHECKS),
                     "checks": [{"id": name, "passed": True} for name in fetch.CONTACT_REPORT_CHECKS],
                     "blender_version": "4.2.0"}
+            elif relative == "rotations/rotation_repair_verification.json":
+                result = {"passed": len(fetch.ROTATION_REPORT_CHECKS), "total": len(fetch.ROTATION_REPORT_CHECKS),
+                    "checks": [{"id": name, "passed": True} for name in fetch.ROTATION_REPORT_CHECKS],
+                    "blender_version": "4.2.0"}
             elif relative in ("vmd/verification.json", "operators/verification.json"):
                 result = {"all_passed": True, "checks": {"test": True}, "blender_version": "4.2.0"}
             else:
@@ -247,6 +251,15 @@ class RuntimeBootstrapTests(unittest.TestCase):
         path = reports / "contacts/contact_verification.json"
         payload = json.loads(path.read_text())
         payload.update(passed=1, total=1, checks=[{"id":"smoke", "passed":True}])
+        path.write_text(json.dumps(payload))
+        with self.assertRaises(RuntimeError):
+            fetch.verify_reports(reports, "4.2.0")
+
+    def test_rotation_report_cannot_hide_missing_scenarios(self):
+        reports = self._native_reports()
+        path = reports / "rotations/rotation_repair_verification.json"
+        payload = json.loads(path.read_text())
+        payload.update(passed=1, total=1, checks=[{"id": "smoke", "passed": True}])
         path.write_text(json.dumps(payload))
         with self.assertRaises(RuntimeError):
             fetch.verify_reports(reports, "4.2.0")

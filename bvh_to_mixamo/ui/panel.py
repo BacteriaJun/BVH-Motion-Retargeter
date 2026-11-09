@@ -106,6 +106,22 @@ def draw_motion_cleanup(layout, scene, context):
     sub.prop(scene, "bvh_gap_video_confirmed")
     sub.operator("bvh.repair_root_gap", text="Create Root Repair Copy")
     sub.label(text="Needs trusted frames on both sides; no tail prediction.")
+    rotation = box.box()
+    rotation.label(text="Arm Rotation / Spin Repair", icon="ORIENTATION_GIMBAL")
+    rotation.prop(scene, "bvh_rotation_selected_only")
+    rotation.operator("bvh.inspect_rotations", text="Inspect Arm Rotations", icon="VIEWZOOM")
+    rotation.operator("bvh.stabilize_rotations", text="Create Rotation Continuity Copy")
+    rotation.label(text="Keep sampled poses; remove rotation representation flips.")
+    row = rotation.row(align=True)
+    row.prop(scene, "bvh_rotation_bad_start")
+    row.prop(scene, "bvh_rotation_bad_end")
+    row = rotation.row(align=True)
+    row.operator("bvh.rotation_set_frame", text="Current Frame Is First Bad").set_start = True
+    row.operator("bvh.rotation_set_frame", text="Current Frame Is Last Bad").set_start = False
+    rotation.prop(scene, "bvh_rotation_max_seconds")
+    rotation.prop(scene, "bvh_rotation_error_confirmed")
+    rotation.operator("bvh.repair_rotations", text="Create Rotation Error Repair Copy")
+    rotation.label(text="Rebuild the marked error between trusted frames on both sides.")
     draw_contact_workflow(layout, scene, context)
 
 
